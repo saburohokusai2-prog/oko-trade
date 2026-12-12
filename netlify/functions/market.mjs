@@ -62,6 +62,17 @@ export default async (request) => {
       return json({ ok: true, post }, 201);
     }
 
+    if (body.action === "like") {
+      const id = String(body.id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "投稿IDが不正です。" }, 400);
+      const key = "listings/" + id;
+      const post = await store.get(key, { type: "json", consistency: "strong" });
+      if (!post) return json({ error: "価格登録が見つかりません。" }, 404);
+      post.likes = Math.max(0, Number(post.likes) || 0) + 1;
+      await store.setJSON(key, post);
+      return json({ ok: true, likes: post.likes });
+    }
+
     const password = process.env.OKO_ADMIN_PASSWORD;
     if (!password) return json({ error: "管理者パスワードがNetlifyに設定されていません。" }, 503);
     if (typeof body.password !== "string" || body.password !== password) {
