@@ -82,6 +82,16 @@ export default async (request) => {
       return json({ ok: true });
     }
 
+    if (body.action === "delete") {
+      const id = String(body.id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "削除対象のIDが不正です。" }, 400);
+      const key = "listings/" + id;
+      const post = await store.get(key, { type: "json", consistency: "strong" });
+      if (!post) return json({ error: "登録が見つかりません。" }, 404);
+      await store.delete(key);
+      return json({ ok: true });
+    }
+
     return json({ error: "Unknown action" }, 400);
   } catch (error) {
     console.error("OKO TRADE API error:", error);
