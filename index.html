@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OKO TRADE | おこ鯖 取引価格</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131c30;--panel2:#19243b;--line:#293650;--muted:#9ba9c2;--text:#edf3ff;--accent:#82b7ff;--good:#75d6ad;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172747 0,#0b1020 52%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#8dc4ff,#8b85ff);display:grid;place-items:center;color:#10182b;font-weight:900;font-size:21px}
+h1{font-size:25px;margin:0;letter-spacing:.08em}.sub{color:var(--muted);font-size:12px;margin-top:3px}.unit{border:1px solid #45618b;color:#b9d7ff;padding:7px 12px;border-radius:99px;font-size:13px}
+.hero{margin:28px 0 20px;padding:25px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#192a48,#131c30 65%);display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.hero h2{font-size:clamp(22px,4vw,32px);margin:0 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.7}.hero strong{color:#a9d0ff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:11px;cursor:pointer;font:inherit}.tab.active{background:#28466e;border-color:#5686c4;color:white}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.card,.panel{background:rgba(19,28,48,.92);border:1px solid var(--line);border-radius:16px;padding:17px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{display:block;font-size:25px;margin-top:7px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}.sectionhead h3{margin:0;font-size:17px}
+.controls{display:flex;gap:9px;flex-wrap:wrap}.controls input,.controls select,input,select,textarea{background:#0e1729;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;min-width:0}.controls input{flex:1;min-width:180px}
+.empty{padding:38px 16px;text-align:center;border:1px dashed #40516f;border-radius:15px;color:var(--muted);line-height:1.8}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.pricegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.price{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.price h4{margin:0 0 7px;font-size:17px}.price .amount{font-size:25px;font-weight:800;color:#a9d0ff}.meta{color:var(--muted);font-size:12px;line-height:1.7}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}form label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px}form .wide{grid-column:1/-1}textarea{min-height:85px;resize:vertical}form button{justify-self:start;background:#315d91;border-color:#548bc9}
+.notice{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}.hidden{display:none!important}.chart{height:170px;display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;font-size:13px;text-align:center;padding:20px}
+footer{color:#71809a;font-size:12px;text-align:center;margin-top:35px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.pricegrid{grid-template-columns:1fr}form{grid-template-columns:1fr}form .wide{grid-column:auto}.wrap{padding:20px 14px 45px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">O</div><div><h1>OKO TRADE</h1><div class="sub">おこ鯖 COMMUNITY MARKET</div></div></div><div class="unit">通貨単位：ダイヤモンド D</div></header>
+<section class="hero"><div><h2>おこ鯖の取引価格を、<strong>ひと目で。</strong></h2><p>プレイヤー間取引・ショップ価格・市場平均をみんなで共有。<br>投稿された価格は管理者の承認後に公開されます。</p></div></section>
+<nav class="tabs"><button class="tab active" data-page="prices">価格一覧</button><button class="tab" data-page="submit">価格を投稿</button><button class="tab" data-page="pending">承認待ち <span id="pendingCount">0</span></button><button class="tab" data-page="pins">ピン留め</button></nav>
+<section id="prices">
+<div class="stats"><div class="stat"><span>登録価格</span><b id="count">0</b></div><div class="stat"><span>今月の平均</span><b id="average">—</b></div><div class="stat"><span>最安値</span><b id="lowest">—</b></div><div class="stat"><span>最高値</span><b id="highest">—</b></div></div>
+<div class="sectionhead"><h3>価格の推移</h3><span class="meta">月別平均価格</span></div><div class="chart" id="chart">価格データが登録されると、月別の推移を表示します。</div>
+<div class="sectionhead"><h3>登録価格一覧</h3></div><div class="controls"><input id="search" placeholder="アイテム名・登録者・ショップで検索"><select id="kind"><option value="">すべての種類</option><option>プレイヤー間取引</option><option>ショップ価格</option><option>市場平均</option></select><select id="sort"><option value="new">新着順</option><option value="low">価格が安い順</option><option value="high">価格が高い順</option><option value="likes">いいね順</option></select></div>
+<div id="listing" class="empty" style="margin-top:14px"><b>まだ価格が登録されていません</b>最初の価格情報を投稿してみよう！</div>
+</section>
+<section id="submit" class="hidden"><div class="panel"><div class="sectionhead"><h3>価格情報を投稿</h3></div><form id="postForm">
+<label>アイテム名<input name="item" required maxlength="70" placeholder="例：ダイヤモンドブロック"></label>
+<label>価格（D）<input name="price" type="number" min="0" step="0.01" required placeholder="例：9"></label>
+<label>価格の種類<select name="kind"><option>プレイヤー間取引</option><option>ショップ価格</option><option>市場平均</option></select></label>
+<label>数量・単位<input name="quantity" placeholder="例：1個あたり"></label>
+<label>登録者名<input name="author" required maxlength="32" placeholder="Minecraftのプレイヤー名"></label>
+<label>ショップ・取引相手<input name="shop" maxlength="50" placeholder="任意"></label>
+<label class="wide">メモ<textarea name="note" maxlength="300" placeholder="取引条件や補足など（任意）"></textarea></label>
+<div class="wide"><button type="submit">承認申請する</button><p class="notice">投稿は承認待ちになります。承認されるまで価格一覧には表示されません。</p></div>
+</form></div></section>
+<section id="pending" class="hidden"><div class="sectionhead"><h3>承認待ちの投稿</h3></div><div id="pendingList" class="empty">承認待ちの投稿はありません。</div><p class="notice">※この試作版には本物の管理者認証はありません。公開運用では共有データベースと管理者権限の設定が必要です。</p></section>
+<section id="pins" class="hidden"><div class="sectionhead"><h3>ピン留めした価格</h3></div><div id="pinList" class="empty">ピン留めした価格はありません。</div></section>
+<footer>OKO TRADE · おこ鯖取引価格共有サイト</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const keys=['okoListings','okoPending','okoPins','okoLiked'];
+if(!localStorage.getItem('okoPriceResetV3')){keys.forEach(k=>localStorage.removeItem(k));localStorage.setItem('okoPriceResetV3','1');}
+let listings=JSON.parse(localStorage.getItem(keys[0])||'[]'),pending=JSON.parse(localStorage.getItem(keys[1])||'[]'),pins=JSON.parse(localStorage.getItem(keys[2])||'[]'),liked=JSON.parse(localStorage.getItem(keys[3])||'[]');
+const save=()=>{[listings,pending,pins,liked].forEach((v,i)=>localStorage.setItem(keys[i],JSON.stringify(v)));};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function card(p){return `<article class="price"><h4>${esc(p.item)}</h4><div class="amount">${Number(p.price).toLocaleString('ja-JP')} D</div><div class="meta">${esc(p.kind)} · ${esc(p.quantity||'数量未指定')}<br>登録者：${esc(p.author)}${p.shop?' · '+esc(p.shop):''}<br>${new Date(p.date).toLocaleDateString('ja-JP')}${p.note?'<br>'+esc(p.note):''}</div><div class="actions"><button onclick="togglePin('${p.id}')">${pins.includes(p.id)?'★ ピン留め解除':'☆ ピン留め'}</button><button onclick="toggleLike('${p.id}')">♥ ${p.likes||0}</button></div></article>`}
+function render(){ $('#count').textContent=listings.length;$('#pendingCount').textContent=pending.length;let avg=listings.length?listings.reduce((a,p)=>a+Number(p.price),0)/listings.length:null;$('#average').textContent=avg===null?'—':avg.toFixed(2)+' D';$('#lowest').textContent=listings.length?Math.min(...listings.map(p=>+p.price))+' D':'—';$('#highest').textContent=listings.length?Math.max(...listings.map(p=>+p.price))+' D':'—';
+let data=[...listings],q=$('#search').value.toLowerCase(),k=$('#kind').value,s=$('#sort').value;data=data.filter(p=>(!k||p.kind===k)&&[p.item,p.author,p.shop].join(' ').toLowerCase().includes(q));data.sort((a,b)=>s==='low'?a.price-b.price:s==='high'?b.price-a.price:s==='likes'?(b.likes||0)-(a.likes||0):b.date-a.date);$('#listing').className=data.length?'pricegrid':'empty';$('#listing').innerHTML=data.length?data.map(card).join(''):'<b>該当する価格がありません</b>検索条件を変えるか、価格を投稿してみよう！';
+let pp=pending.length?pending.map(p=>`<article class="price"><h4>${esc(p.item)} — ${p.price} D</h4><div class="meta">${esc(p.kind)} · 登録者：${esc(p.author)}</div><div class="actions"><button onclick="approve('${p.id}')">承認</button><button onclick="reject('${p.id}')">却下</button></div></article>`).join(''):'承認待ちの投稿はありません。';$('#pendingList').className=pending.length?'pricegrid':'empty';$('#pendingList').innerHTML=pp;
+let pd=listings.filter(p=>pins.includes(p.id));$('#pinList').className=pd.length?'pricegrid':'empty';$('#pinList').innerHTML=pd.length?pd.map(card).join(''):'ピン留めした価格はありません。';$('#chart').textContent=listings.length?'現在 '+listings.length+' 件の価格が登録されています。月別推移グラフはデータが蓄積されると表示できます。':'価格データが登録されると、月別の推移を表示します。';
+}
+window.togglePin=id=>{pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];save();render()};window.toggleLike=id=>{let p=listings.find(x=>x.id===id);if(p){p.likes=p.likes||0;p.likes+=liked.includes(id)?-1:1;liked=liked.includes(id)?liked.filter(x=>x!==id):[...liked,id];save();render()}};window.approve=id=>{let p=pending.find(x=>x.id===id);if(p){listings.push({...p,date:Date.now(),likes:0});pending=pending.filter(x=>x.id!==id);save();render()}};window.reject=id=>{pending=pending.filter(x=>x.id!==id);save();render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['prices','submit','pending','pins'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.page));});
+$('#postForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),p=Object.fromEntries(f);p.id=crypto.randomUUID();p.price=Number(p.price);p.date=Date.now();pending.push(p);save();e.target.reset();render();document.querySelector('[data-page="pending"]').click();alert('承認申請を受け付けました（このブラウザ内の試作データです）。')};
+['search','kind','sort'].forEach(id=>$('#'+id).addEventListener('input',render));render();
+</script></body></html>
