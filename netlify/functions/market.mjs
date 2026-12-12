@@ -32,6 +32,10 @@ export default async (request) => {
     if (body.action === "submit") {
       const source = body.post || {};
       const item = String(source.item || "").trim().slice(0, 70);
+      const itemId = String(source.itemId || "").trim().toLowerCase().slice(0, 100);
+      if (itemId && !/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(itemId)) {
+        return json({ error: "アイテムIDは minecraft:diamond の形式で入力してください。" }, 400);
+      }
       const author = String(source.author || "").trim().slice(0, 32);
       const price = Number(source.price);
       if (!item || !author || !Number.isFinite(price) || price < 0) {
@@ -41,6 +45,7 @@ export default async (request) => {
       const post = {
         id,
         item,
+        itemId,
         price,
         kind: ["プレイヤー間取引", "ショップ価格", "市場平均"].includes(source.kind) ? source.kind : "プレイヤー間取引",
         quantity: String(source.quantity || "").slice(0, 60),
