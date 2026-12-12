@@ -16,6 +16,7 @@ async function readPrefix(prefix) {
 }
 
 export default async (request) => {
+  let stage = "request";
   try {
     if (request.method === "GET") {
       const [listings, pending] = await Promise.all([
@@ -27,6 +28,7 @@ export default async (request) => {
 
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+    stage = "parse-body";
     const body = await request.json();
 
     if (body.action === "submit") {
@@ -55,6 +57,7 @@ export default async (request) => {
         date: Date.now(),
         likes: 0
       };
+      stage = "save-pending";
       await store.setJSON("pending/" + id, post);
       return json({ ok: true, post }, 201);
     }
@@ -94,7 +97,7 @@ export default async (request) => {
 
     return json({ error: "Unknown action" }, 400);
   } catch (error) {
-    console.error("OKO TRADE API error:", error);
-    return json({ error: "サーバー側でエラーが発生しました。" }, 500);
+    console.error("OKO TRADE API error at", stage, error);
+    return json({ error: "サーバー側でエラーが発生しました。（確認コード: " + stage + "）" }, 500);
   }
 };
