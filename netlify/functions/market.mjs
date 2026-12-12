@@ -1,6 +1,6 @@
 import { getStore } from "@netlify/blobs";
 
-const store = getStore("oko-trade");
+const store = getStore({ name: "oko-trade", consistency: "strong" });
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
