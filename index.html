@@ -90,6 +90,7 @@ function chooseItem(item){
 }
 itemSearch.addEventListener('input',showItemSuggestions);
 itemSearch.addEventListener('focus',showItemSuggestions);
+itemSearch.addEventListener('keydown',e=>{if(e.key==='Enter'&&!itemSuggestions.classList.contains('hidden')&&activeItemMatches.length){e.preventDefault();chooseItem(activeItemMatches[0]);}});
 itemSuggestions.addEventListener('click',e=>{
   const button=e.target.closest('[data-index]');if(!button)return;
   const item=activeItemMatches[Number(button.dataset.index)];if(item)chooseItem(item);
@@ -121,7 +122,7 @@ window.approve=async id=>{const password=prompt('管理者パスワードを入�
 window.reject=async id=>{const password=prompt('管理者パスワードを入力してください');if(password===null)return;try{await api({action:'reject',id,password});await refreshMarket();alert('投稿を却下しました。')}catch(e){alert(e.message)}};
 window.deleteListing=async id=>{if(!confirm('この価格登録を削除しますか？この操作は取り消せません。'))return;const password=prompt('管理者パスワードを入力してください');if(password===null)return;try{await api({action:'delete',id,password});pins=pins.filter(x=>x!==id);save();await refreshMarket();alert('価格登録を削除しました。')}catch(e){alert(e.message)}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['prices','submit','pending','pins'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.page));});
-$('#postForm').onsubmit=async e=>{e.preventDefault();if(!itemValue.value||!itemIdValue.value){alert('候補一覧からアイテムを選択してください。');itemSearch.focus();showItemSuggestions();return;}const f=new FormData(e.target),p=Object.fromEntries(f);p.price=Number(p.price);try{await api({action:'submit',post:p});e.target.reset();await refreshMarket();document.querySelector('[data-page="pending"]').click();alert('価格の承認申請を受け付けました。')}catch(err){alert(err.message)}};
+$('#postForm').onsubmit=async e=>{e.preventDefault();if(!itemValue.value||!itemIdValue.value){const q=itemSearch.value.trim().toLocaleLowerCase('ja');const exact=itemRegistry.filter(x=>x.name.toLocaleLowerCase('ja')===q||x.id.toLowerCase()===q);if(exact.length===1)chooseItem(exact[0]);}if(!itemValue.value||!itemIdValue.value){alert('アイテム候補がまだ選択されていません。候補一覧からクリックするか、候補が表示された状態でEnterキーを押してください。');itemSearch.focus();showItemSuggestions();return;}const f=new FormData(e.target),p=Object.fromEntries(f);p.price=Number(p.price);try{await api({action:'submit',post:p});e.target.reset();await refreshMarket();document.querySelector('[data-page="pending"]').click();alert('価格の承認申請を受け付けました。')}catch(err){alert(err.message)}};
 ['search','kind','sort'].forEach(id=>$('#'+id).addEventListener('input',render));
 loadItemRegistry();
 refreshMarket().catch(err=>{console.error(err);$('#listing').className='empty';$('#listing').innerHTML='<b>価格データを読み込めませんでした</b>'+esc(err.message)+'<br>Netlifyへのデプロイ完了後に再読み込みしてください。'});
