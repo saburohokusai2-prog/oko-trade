@@ -18,7 +18,7 @@ h1{font-size:25px;margin:0;letter-spacing:.08em}.sub{color:var(--muted);font-siz
 .empty{padding:38px 16px;text-align:center;border:1px dashed #40516f;border-radius:15px;color:var(--muted);line-height:1.8}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
 .pricegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.price{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.price h4{margin:0 0 7px;font-size:17px}.price .amount{font-size:25px;font-weight:800;color:#a9d0ff}.meta{color:var(--muted);font-size:12px;line-height:1.7}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:12px}form label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px}form .wide{grid-column:1/-1}textarea{min-height:85px;resize:vertical}form button{justify-self:start;background:#315d91;border-color:#548bc9}
-.notice{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}.hidden{display:none!important}.chart{height:170px;display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;font-size:13px;text-align:center;padding:20px}
+.notice{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}.item-picker{position:relative}.item-picker input{width:100%}.item-suggestions{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:280px;overflow:auto;background:#101a2d;border:1px solid #45618b;border-radius:11px;box-shadow:0 12px 30px #0008}.item-suggestion{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:10px 12px}.item-suggestion:hover,.item-suggestion:focus{background:#243b5e}.item-suggestion small{color:var(--muted);font-size:11px}.item-help{font-size:11px;color:var(--muted);margin-top:5px}..hidden{display:none!important}.chart{height:170px;display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;font-size:13px;text-align:center;padding:20px}
 footer{color:#71809a;font-size:12px;text-align:center;margin-top:35px}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.pricegrid{grid-template-columns:1fr}form{grid-template-columns:1fr}form .wide{grid-column:auto}.wrap{padding:20px 14px 45px}}
 </style>
@@ -34,8 +34,15 @@ footer{color:#71809a;font-size:12px;text-align:center;margin-top:35px}
 <div id="listing" class="empty" style="margin-top:14px"><b>まだ価格が登録されていません</b>最初の価格情報を投稿してみよう！</div>
 </section>
 <section id="submit" class="hidden"><div class="panel"><div class="sectionhead"><h3>価格情報を投稿</h3></div><form id="postForm">
-<label>アイテム名<input name="item" required maxlength="70" placeholder="例：ダイヤモンドブロック"></label>
-<label>アイテムID<input name="itemId" maxlength="100" placeholder="例：minecraft:diamond_block"></label>
+<label class="wide">アイテム名
+<div class="item-picker">
+<input id="itemSearch" type="text" autocomplete="off" required maxlength="70" placeholder="アイテム名を入力（例：ダイヤモンド）">
+<div id="itemSuggestions" class="item-suggestions hidden" role="listbox"></div>
+<input type="hidden" name="item" id="itemValue">
+<input type="hidden" name="itemId" id="itemIdValue">
+</div>
+<span class="item-help">Minecraft 26.3のバニラアイテムから候補を選択してください。日本語名・IDのどちらでも検索できます。</span>
+</label>
 <label>価格（D）<input name="price" type="number" min="0" step="0.01" required placeholder="例：9"></label>
 <label>価格の種類<select name="kind"><option>プレイヤー間取引</option><option>ショップ価格</option><option>市場平均</option></select></label>
 <label>数量・単位<input name="quantity" placeholder="例：1個あたり"></label>
@@ -55,6 +62,40 @@ if(!localStorage.getItem('okoPriceResetV3')){keys.forEach(k=>localStorage.remove
 let listings=[],pending=[],pins=JSON.parse(localStorage.getItem(keys[2])||'[]');
 const save=()=>localStorage.setItem(keys[2],JSON.stringify(pins));
 const API='/.netlify/functions/market';
+let itemRegistry=[];
+const itemSearch=$('#itemSearch'), itemSuggestions=$('#itemSuggestions'), itemValue=$('#itemValue'), itemIdValue=$('#itemIdValue');
+let activeItemMatches=[];
+async function loadItemRegistry(){
+  try{
+    const response=await fetch('/items-26.3.json',{cache:'force-cache'});
+    if(!response.ok)throw new Error('アイテム一覧を読み込めません');
+    itemRegistry=await response.json();
+  }catch(error){console.error(error);itemSearch.placeholder='候補一覧を読み込めません。ページを再読み込みしてください';}
+}
+function closeItemSuggestions(){itemSuggestions.classList.add('hidden');itemSuggestions.innerHTML='';}
+function showItemSuggestions(){
+  const q=itemSearch.value.trim().toLocaleLowerCase('ja');
+  itemValue.value='';itemIdValue.value='';
+  if(!q){closeItemSuggestions();return;}
+  activeItemMatches=itemRegistry.filter(x=>x.name.toLocaleLowerCase('ja').includes(q)||x.id.toLowerCase().includes(q)).slice(0,10);
+  if(!activeItemMatches.length){
+    itemSuggestions.innerHTML='<div class="item-help" style="padding:12px">候補が見つかりません。別の名前で検索してください。</div>';
+    itemSuggestions.classList.remove('hidden');return;
+  }
+  itemSuggestions.innerHTML=activeItemMatches.map((x,i)=>'<button type="button" class="item-suggestion" role="option" data-index="'+i+'"><span>'+esc(x.name)+'</span><small>'+esc(x.id)+'</small></button>').join('');
+  itemSuggestions.classList.remove('hidden');
+}
+function chooseItem(item){
+  itemSearch.value=item.name;itemValue.value=item.name;itemIdValue.value=item.id;closeItemSuggestions();
+}
+itemSearch.addEventListener('input',showItemSuggestions);
+itemSearch.addEventListener('focus',showItemSuggestions);
+itemSuggestions.addEventListener('click',e=>{
+  const button=e.target.closest('[data-index]');if(!button)return;
+  const item=activeItemMatches[Number(button.dataset.index)];if(item)chooseItem(item);
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.item-picker'))closeItemSuggestions();});
+
 async function api(payload){
   const response=await fetch(API,{method:payload?'POST':'GET',headers:payload?{'content-type':'application/json'}:undefined,body:payload?JSON.stringify(payload):undefined});
   const data=await response.json();
@@ -78,7 +119,7 @@ window.togglePin=id=>{pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id]
 window.approve=async id=>{const password=prompt('管理者パスワードを入力してください');if(password===null)return;try{await api({action:'approve',id,password});await refreshMarket();alert('投稿を承認しました。')}catch(e){alert(e.message)}};
 window.reject=async id=>{const password=prompt('管理者パスワードを入力してください');if(password===null)return;try{await api({action:'reject',id,password});await refreshMarket();alert('投稿を却下しました。')}catch(e){alert(e.message)}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['prices','submit','pending','pins'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.page));});
-$('#postForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),p=Object.fromEntries(f);p.price=Number(p.price);try{await api({action:'submit',post:p});e.target.reset();await refreshMarket();document.querySelector('[data-page="pending"]').click();alert('価格の承認申請を受け付けました。')}catch(err){alert(err.message)}};
+$('#postForm').onsubmit=async e=>{e.preventDefault();if(!itemValue.value||!itemIdValue.value){alert('候補一覧からアイテムを選択してください。');itemSearch.focus();showItemSuggestions();return;}const f=new FormData(e.target),p=Object.fromEntries(f);p.price=Number(p.price);try{await api({action:'submit',post:p});e.target.reset();await refreshMarket();document.querySelector('[data-page="pending"]').click();alert('価格の承認申請を受け付けました。')}catch(err){alert(err.message)}};
 ['search','kind','sort'].forEach(id=>$('#'+id).addEventListener('input',render));
 refreshMarket().catch(err=>{console.error(err);$('#listing').className='empty';$('#listing').innerHTML='<b>価格データを読み込めませんでした</b>'+esc(err.message)+'<br>Netlifyへのデプロイ完了後に再読み込みしてください。'});
 </script></body></html>
