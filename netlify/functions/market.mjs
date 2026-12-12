@@ -51,6 +51,7 @@ export default async (request) => {
         price,
         kind: ["プレイヤー間取引", "ショップ価格", "市場平均"].includes(source.kind) ? source.kind : "プレイヤー間取引",
         quantity: String(source.quantity || "").slice(0, 60),
+        stock: source.stock === "" || source.stock === undefined || source.stock === null ? null : Math.max(0, Math.floor(Number(source.stock))),
         author,
         shop: String(source.shop || "").slice(0, 50),
         note: String(source.note || "").slice(0, 300),
